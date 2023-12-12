@@ -3,3 +3,9 @@
 - [useSelector 최적화](wiki/useSelector-optimization)
 - [webpack 최적화](wiki/webpack-optimization)
 - [tree shaking 적용](wiki/tree-shaking)
+
+
+## 📝기능 구현
+
+- [상품 이미지 업로드 기능](wiki/)
+- [protected routes 기능](wiki/)
