@@ -107,11 +107,15 @@ const RegisterPage = lazy(() => import(/* webpackChunkName: "register" */ '@page
 ![code-splitting-after](https://github.com/CH4MD0M/market-project/assets/54847910/9668df40-f4eb-43dc-a0b2-ab6cc8bb5185)
 
 
-빌드 시간이 27초 -> 22초로 감소하였다.
+빌드 시간이 **27초 -> 22초로 감소**하였다.
 
 적용 전 빌드시간|적용 후 빌드시간
 :--:|:--:
 ![initial-state-build-time](https://github.com/CH4MD0M/market-project/assets/54847910/bf156e0f-14ff-4157-a396-00bec1e8232f)|![code-splitting-build-time](https://github.com/CH4MD0M/market-project/assets/54847910/9c0c0ea3-1973-439b-a1ec-66b8c5bc3257)
+
+<br/>
+
+### webpack, babel cache 적용
 
 
 
