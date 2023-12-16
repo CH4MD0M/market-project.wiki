@@ -85,29 +85,84 @@ asyncVendors: {
 <br/>
 
 ### React 동적 임포트 (Dynamic Import)적용
-또한 컴포넌트 레벨에서 필요할 때만 특정 컴포넌트를 로드하기 위해 `React.lazy`를 사용해서 동적 임포트를 적용하였다. 그리고 `webpackChunkName`을 추가하여 번들 결과에서 어떤 컴포넌트가 로드되는지 이름을 명확하게 하였다.
+웹 애플리케이션은 초기 로딩 시 모든 컴포넌트를 한 번에 로드하게 된다. 하지만 `React.lazy`를 사용하면 사용자가 실제로 필요로 하는 시점에만 특정 컴포넌트를 로드할 수 있다.
 
 ```jsx
-const HomePage = lazy(() => import(/* webpackChunkName: "home" */ '@pages/HomePage'));
-const ProductListPage = lazy(
-  () => import(/* webpackChunkName: "productList" */ '@pages/ProductListPage'),
-);
-const ProductDetailPage = lazy(
-  () => import(/* webpackChunkName: "productDetail" */ '@pages/ProductDetailPage'),
-);
-const CartPage = lazy(() => import(/* webpackChunkName: "cart" */ '@pages/CartPage'));
-const LoginPage = lazy(() => import(/* webpackChunkName: "login" */ '@pages/LoginPage'));
-const RegisterPage = lazy(() => import(/* webpackChunkName: "register" */ '@pages/RegisterPage'));
+// PublicRoutes.tsx
+
+const HomePage = lazy(() => import('@pages/HomePage'));
+const ProductListPage = lazy(() => import('@pages/ProductListPage'));
+const ProductDetailPage = lazy(() => import('@pages/ProductDetailPage'));
+// ...
+```
+
+React.lazy로 불러온 컴포넌트는 React.Suspense 컴포넌트로 하위에서 렌더링되어야 한다. React.Suspense는 fallback props를 통해 자식 컴포넌트들이 로드되는 동안 대체 콘텐츠(로딩 스피너, 안내 메시지 등)를 사용자에게 보여줄 수 있다.
+
+```jsx
+// App.tsx
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<LoadingPage />}>
+        <Routes>
+          {/* public routes */}
+          <Route element={<ProtectedRoutes />}>{generateRoutes(PublicRoutes)}</Route>
+
+          // ...
+
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+};
 ```
 
 <br/>
 
-위 설정을 적용한 후 번들링 결과는 다음과 같았다.
+### webpackChunkName 설정
+
+Bundlyzer결과|Network 탭
+:--:|:--:
+![bundle-analyzer](https://github.com/CH4MD0M/market-project/assets/54847910/2e50b152-dc8d-41a0-a8ae-a3050452a9e3)|![network-tab](https://github.com/CH4MD0M/market-project/assets/54847910/b3cf8a73-0362-43ed-8636-6b1fc167801c)
+
+<br/>
+
+여기까지 설정하면 위 이미지처럼 번들링 된 파일명이 해쉬값으로 생성되면서 어떤 파일이 로드되는지 식별하기 어렵다. 따라서 webpackChunkName 주석을 사용해서 filename을 생성하도록 해줘야 한다.
+
+```js
+module.exports = {
+  // ...
+  output: {
+    // ...    
+    chunkFilename: 'js/[name].[chunkhash:8].chunk.js',
+  },
+};
+```
+chunkFilename은 webpackChunkName에 작성된 이름을 가져와서 사용하게 된다.
+
+```jsx
+const EditProfilePage = lazy(
+  () => import(/* webpackChunkName: "userEditProfile" */ '@pages/user/EditProfilePage'),
+);
+
+// ...
+```
+webpackChunkName을 설정해서 아래와 같은 결과를 얻을 수 있었고 어떤 파일이 로드되는지 쉽게 식별할 수 있었다.
+
+Bundlyzer결과|Network 탭
+:--:|:--:
+![after-bundle-analyzer](https://github.com/CH4MD0M/market-project/assets/54847910/fe1de78a-5d26-4e1f-bf8d-5f569e9e677b)|![after-network-tab](https://github.com/CH4MD0M/market-project/assets/54847910/2ac8f877-42ff-4246-9d09-0d7a59cd92ff)
+
+
+<br/>
+
+
 
 ![code-splitting-after](https://github.com/CH4MD0M/market-project/assets/54847910/9668df40-f4eb-43dc-a0b2-ab6cc8bb5185)
 
 
-빌드 시간이 **27초 -> 22초로 감소**하였다.
+code splitting과 dynamic import를 적용한 후 번들링 결과는 위와 같았고, 빌드 시간이 **26.5초 -> 22.3초로 감소**하였다.
 
 적용 전 빌드시간|적용 후 빌드시간
 :--:|:--:
@@ -116,6 +171,7 @@ const RegisterPage = lazy(() => import(/* webpackChunkName: "register" */ '@page
 <br/>
 
 ### webpack, babel cache 적용
+
 
 
 
