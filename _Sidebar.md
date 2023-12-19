@@ -2,7 +2,7 @@
 
 - [useSelector 최적화](https://github.com/CH4MD0M/market-project/wiki/useSelector-optimization)
 - [webpack 최적화](https://github.com/CH4MD0M/market-project/wiki/webpack-optimization)
-- [tree shaking 적용](wiki/tree-shaking)
+- [tree shaking 적용](https://github.com/CH4MD0M/market-project/wiki/tree-shaking)
 
 ## 📝학습 기록
 - [Webpack + React + TypeScript Boilerplate](https://chamdom.blog/webpack-react-setting/)
