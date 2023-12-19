@@ -170,10 +170,64 @@ code splitting과 dynamic import를 적용한 후 번들링 결과는 위와 같
 
 <br/>
 
-### webpack, babel cache 적용
 
+# 캐싱 적용
+### webpack 캐싱 적용
+이미 처리된 모듈이나 파일은 캐시에서 재사용할 수 있어 전체 빌드 프로세스가 빨라지기 때문에 빌드 속도 개선을 위해 webpack과 babel에 cache 옵션을 설정하였다.
 
+기본적으로 dev 모드에서는 `type: memory`가 활성화되고 prod 모드에서는 비활성화 된다. <br/>
+하지만, 장기적인 캐시 지속성을 보장하고 반복적인 빌드에서 시간을 절약하기 위해 prod에서 filesystem 캐싱을 적용했다.
 
+```js
+// webpack.dev.js
+module.exports = merge(common, {
+  mode: 'development',
+  cache: {
+    type: 'memory',
+  },
+  // ...
+};
+```
 
+```js
+// webpack.prod.js
+module.exports = merge(common, {
+  mode: 'production',
+  cache: {
+    type: 'filesystem',
+  },
+  // ...
+};
+```
 
+### babel-loader 캐싱 적용
+`babel-loader`에서도 캐싱를 활성화할 수 있다. 설정 옵션을 다음과 같이 설정했다.
+```js
+module.exports = {
+  // ...
+  module: {
+    rules: [
+      {
+        test: /\.tsx?$/i,
+        exclude: /node_modules/,
+        loader: 'babel-loader',
+        options: {
+          cacheDirectory: true,
+          cacheCompression: false,
+        },
+      },
+    ],
+  },
+};
+```
 
+#### cacheDirectory
+
+`cacheDirectory`는 기본 값은 `false`다. 이 옵션을 활성화하면 Babel 변환 결과가 지정된 디렉토리(`node_modules/.cache/babel-loader`)에 캐시된다. 이후의 빌드에서 Webpack은 이 캐시를 활용하여 이미 처리된 파일을 다시 컴파일하지 않을 수 있다.
+
+#### cacheCompression
+`cacheCompression`의 기본 값은 `true`다. 따라서 캐시 파일을 Gzip으로 압축하는데 이를 비활성화 하였다. 압축을 비활성화하면, 트랜스파일링 프로세스가 더 빨라질 수 있다. 그리고 프로젝트의 규모가 커지면 압축과정이 빌드 시간에 상당한 영향을 미칠 수 있기 때문에 비활성화하는 것이 유리하다고 한다.
+
+캐싱을 적용한 결과, 재빌드를 수행할 때 빌드 시간이 상당히 줄어든 것을 확인할 수 있었다.
+
+![cache-time](https://github.com/CH4MD0M/market-project/assets/54847910/be9b77f7-b050-4e4b-9547-635278c8af0c)
